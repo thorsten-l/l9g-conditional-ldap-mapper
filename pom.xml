@@ -4,7 +4,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>l9g.keycloak</groupId>
   <artifactId>l9g-conditional-ldap-mapper</artifactId>
-  <version>1.1.2-kc26-SNAPSHOT</version>
+  <version>1.1.3-kc26-SNAPSHOT</version>
   <packaging>jar</packaging>
   <name>l9g-conditional-ldap-mapper</name>
 
@@ -13,6 +13,7 @@
     <keycloak.version>26.8.1</keycloak.version>
     <keycloak.dist>quarkus</keycloak.dist>
     <maven.compiler.release>21</maven.compiler.release>
+    <lombok.version>1.18.48</lombok.version>
   </properties>
     
   <dependencyManagement>
@@ -57,7 +58,7 @@
     <dependency>
       <groupId>org.projectlombok</groupId>
       <artifactId>lombok</artifactId>
-      <version>1.18.40</version>
+      <version>${lombok.version}</version>
       <scope>compile</scope>
       <optional>true</optional>
     </dependency>
@@ -73,9 +74,17 @@
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-compiler-plugin</artifactId>
-        <version>3.14.0</version>
+        <version>3.16.0</version>
         <configuration>
           <release>${maven.compiler.release}</release>
+          <!-- JDK 23+ no longer runs annotation processors implicitly -->
+          <annotationProcessorPaths>
+            <path>
+              <groupId>org.projectlombok</groupId>
+              <artifactId>lombok</artifactId>
+              <version>${lombok.version}</version>
+            </path>
+          </annotationProcessorPaths>
           <compilerArgs>
             <arg>-Xlint:-options</arg>
           </compilerArgs>
@@ -85,7 +94,7 @@
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-shade-plugin</artifactId>
-        <version>3.6.1</version>
+        <version>3.6.2</version>
         <executions>
           <execution>
             <phase>package</phase>
@@ -94,6 +103,10 @@
             </goals>
             <configuration>
               <createDependencyReducedPom>true</createDependencyReducedPom>
+              <shadedArtifactAttached>true</shadedArtifactAttached>
+              <!-- keep the main artifact unshaded (NetBeans) and write the
+                   deployable JAR under a fixed, version-independent name -->
+              <outputFile>${project.build.directory}/${project.build.finalName}-keycloak.jar</outputFile>
               <filters>
                 <filter>
                   <artifact>*:lombok</artifact>

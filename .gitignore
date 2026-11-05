@@ -2,3 +2,4 @@ target/
 private/
 dependency-reduced-pom.xml
 .DS_Store
+CLAUDE.md
